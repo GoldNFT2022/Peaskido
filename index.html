@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ikechukwu "peaskido" Peace - Graphic Designer Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a0a;
+            color: #e5e5e5;
+        }
+        .font-poppins {
+            font-family: 'Poppins', sans-serif;
+        }
+        .hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        .glass-effect {
+            background: rgba(16, 16, 16, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .animated-text span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: text-reveal 0.5s forwards;
+        }
+        @keyframes text-reveal {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .scroll-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .custom-cursor {
+            position: fixed;
+            left: 0;
+            top: 0;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease-out;
+        }
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #0ea5e9;
+            border-radius: 50%;
+        }
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #0ea5e9;
+            border-radius: 50%;
+            transform: translate(-16px, -16px);
+            opacity: 0.5;
+        }
+        .portfolio-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 60%);
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+        .portfolio-card:hover::before {
+            opacity: 0.8;
+        }
+        .portfolio-card .portfolio-content {
+            transform: translateY(40px);
+            transition: transform 0.4s ease;
+        }
+        .portfolio-card:hover .portfolio-content {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Custom Cursor -->
+    <div class="custom-cursor">
+        <div class="cursor-dot"></div>
+        <div class="cursor-outline"></div>
+    </div>
+
+    <!-- Header -->
+    <header id="header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="font-poppins font-bold text-2xl text-white">peaskido.</a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#about" class="text-gray-300 hover:text-sky-400 transition-colors">About</a>
+                <a href="#services" class="text-gray-300 hover:text-sky-400 transition-colors">Services</a>
+                <a href="#portfolio" class="text-gray-300 hover:text-sky-400 transition-colors">Work</a>
+                <a href="#contact" class="bg-sky-500 hover:bg-sky-600 text-white font-medium py-2 px-6 rounded-lg transition-all duration-300 shadow-lg shadow-sky-500/20">Contact</a>
+            </div>
+            <button id="mobile-menu-btn" class="md:hidden text-white z-50">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-40 hidden flex-col items-center justify-center space-y-8 md:hidden">
+        <a href="#about" class="text-2xl text-gray-300 hover:text-sky-400 transition-colors mobile-link">About</a>
+        <a href="#services" class="text-2xl text-gray-300 hover:text-sky-400 transition-colors mobile-link">Services</a>
+        <a href="#portfolio" class="text-2xl text-gray-300 hover:text-sky-400 transition-colors mobile-link">Work</a>
+        <a href="#contact" class="text-2xl text-gray-300 hover:text-sky-400 transition-colors mobile-link">Contact</a>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative h-screen flex items-center justify-center text-center overflow-hidden">
+        <canvas class="hero-canvas"></canvas>
+        <div class="relative z-10 px-4">
+            <h1 class="font-poppins font-black text-5xl md:text-7xl lg:text-8xl text-white leading-tight animated-text">
+                Ikechukwu Peace
+            </h1>
+            <p id="role-text" class="font-poppins font-semibold text-2xl md:text-4xl text-sky-400 mt-4 h-12"></p>
+            <p class="max-w-2xl mx-auto mt-6 text-gray-300 text-lg">
+                A passionate graphic designer from Nigeria, crafting compelling brand stories through visually stunning designs.
+            </p>
+            <a href="#portfolio" class="mt-10 inline-block bg-sky-500 hover:bg-sky-600 text-white font-bold py-4 px-10 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-2xl shadow-sky-500/30">
+                View My Work
+            </a>
+        </div>
+    </section>
+
+    <!-- Main Content Wrapper -->
+    <main class="relative z-10 bg-[#0a0a0a]">
+        <!-- About Section -->
+        <section id="about" class="py-20 md:py-32 scroll-reveal">
+            <div class="container mx-auto px-6">
+                <div class="grid md:grid-cols-5 gap-12 items-center">
+                    <div class="md:col-span-2">
+                        <div class="w-full h-96 rounded-lg overflow-hidden glass-effect p-2">
+                            <img src="https://images.unsplash.com/photo-1554151228-14d9def656e4?q=80&w=2787&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Ikechukwu Peace" class="w-full h-full object-cover rounded-md">
+                             <!-- Image of a professional Nigerian woman -->
+                        </div>
+                    </div>
+                    <div class="md:col-span-3">
+                        <h2 class="font-poppins font-bold text-4xl text-white mb-4">About Me</h2>
+                        <h3 class="font-poppins font-semibold text-xl text-sky-400 mb-6">Crafting Digital Experiences</h3>
+                        <p class="text-gray-400 mb-4 leading-relaxed">
+                            Hello! I'm Ikechukwu "peaskido" Peace, a creative graphic designer based in the heart of Nigeria. My passion lies in translating ideas into vibrant visual narratives that captivate and communicate effectively. With a keen eye for detail and a love for clean, impactful design, I specialize in creating unique brand identities and digital assets.
+                        </p>
+                        <p class="text-gray-400 leading-relaxed">
+                            From logos that leave a lasting impression to marketing materials that drive engagement, I'm dedicated to helping businesses and individuals build a strong and memorable visual presence. Let's collaborate and bring your vision to life!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="py-20 md:py-32 bg-[#111] scroll-reveal">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="font-poppins font-bold text-4xl text-white mb-4">What I Do</h2>
+                <p class="text-gray-400 mb-12 max-w-2xl mx-auto">I offer a range of design services to elevate your brand's visual identity.</p>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="glass-effect p-8 rounded-lg text-center transform hover:-translate-y-2 transition-transform duration-300">
+                        <div class="bg-sky-500/10 text-sky-400 w-20 h-20 rounded-full mx-auto flex items-center justify-center mb-6">
+                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+                        </div>
+                        <h3 class="font-poppins font-bold text-xl text-white mb-3">Brand Identity</h3>
+                        <p class="text-gray-400 text-sm">Crafting unique logos, color palettes, and typography that define your brand's personality.</p>
+                    </div>
+                    <div class="glass-effect p-8 rounded-lg text-center transform hover:-translate-y-2 transition-transform duration-300">
+                        <div class="bg-sky-500/10 text-sky-400 w-20 h-20 rounded-full mx-auto flex items-center justify-center mb-6">
+                           <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <h3 class="font-poppins font-bold text-xl text-white mb-3">Social Media Graphics</h3>
+                        <p class="text-gray-400 text-sm">Engaging visuals for Instagram, Facebook, and Twitter to boost your online presence.</p>
+                    </div>
+                    <div class="glass-effect p-8 rounded-lg text-center transform hover:-translate-y-2 transition-transform duration-300">
+                        <div class="bg-sky-500/10 text-sky-400 w-20 h-20 rounded-full mx-auto flex items-center justify-center mb-6">
+                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547a2 2 0 00-.547 1.806l.477 2.387a6 6 0 00.517 3.86l.158.318a6 6 0 00.517 3.86l2.387.477a2 2 0 001.806.547a2 2 0 00.547-1.806l-.477-2.387a6 6 0 00-.517-3.86l-.158-.318a6 6 0 00-.517-3.86l-2.387-.477a2 2 0 00-.547-1.806zM15.428 6.05a2 2 0 00.547-1.806l-.477-2.387a6 6 0 00-.517-3.86l-.158-.318a6 6 0 00-.517-3.86L9.95.477a2 2 0 00-1.806-.547a2 2 0 00-.547 1.806l.477 2.387a6 6 0 00.517 3.86l.158.318a6 6 0 00.517 3.86l2.387.477a2 2 0 001.806.547a2 2 0 00.547-1.806L14.79 9.95a6 6 0 00.517-3.86z"></path></svg>
+                        </div>
+                        <h3 class="font-poppins font-bold text-xl text-white mb-3">UI/UX Design</h3>
+                        <p class="text-gray-400 text-sm">Designing intuitive and beautiful interfaces for websites and mobile applications.</p>
+                    </div>
+                     <div class="glass-effect p-8 rounded-lg text-center transform hover:-translate-y-2 transition-transform duration-300">
+                        <div class="bg-sky-500/10 text-sky-400 w-20 h-20 rounded-full mx-auto flex items-center justify-center mb-6">
+                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        </div>
+                        <h3 class="font-poppins font-bold text-xl text-white mb-3">Print Design</h3>
+                        <p class="text-gray-400 text-sm">Creating professional flyers, brochures, and business cards for your offline marketing needs.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Portfolio Section -->
+        <section id="portfolio" class="py-20 md:py-32 scroll-reveal">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="font-poppins font-bold text-4xl text-white mb-4">My Work</h2>
+                    <p class="text-gray-400 max-w-2xl mx-auto">A selection of projects that I'm proud of. Click to see more details.</p>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Portfolio Item 1 -->
+                    <div class="portfolio-card relative rounded-lg overflow-hidden group cursor-pointer" data-title="KoboWise Finance App" data-description="A sleek and modern UI/UX design for a Nigerian fintech startup, focusing on user-friendly budgeting and investment tracking." data-image="https://images.unsplash.com/photo-1554224155-8d04421cd6a8?q=80&w=2940&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D">
+                        <img src="https://images.unsplash.com/photo-1554224155-8d04421cd6a8?q=80&w=2940&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Project 1" class="w-full h-96 object-cover transform group-hover:scale-110 transition-transform duration-500">
+                        <div class="portfolio-content absolute bottom-0 left-0 p-6 w-full">
+                            <h3 class="font-poppins font-bold text-2xl text-white">KoboWise Finance App</h3>
+                            <p class="text-sky-300">UI/UX Design</p>
+                        </div>
+                    </div>
+                    <!-- Portfolio Item 2 -->
+                    <div class="portfolio-card relative rounded-lg overflow-hidden group cursor-pointer" data-title="Adire Fusion Fashion" data-description="A complete brand identity design for a Lagos-based fashion brand that blends traditional Nigerian Adire patterns with contemporary styles." data-image="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=2787&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D">
+                        <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=2787&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Project 2" class="w-full h-96 object-cover transform group-hover:scale-110 transition-transform duration-500">
+                        <div class="portfolio-content absolute bottom-0 left-0 p-6 w-full">
+                            <h3 class="font-poppins font-bold text-2xl text-white">Adire Fusion Fashion</h3>
+                            <p class="text-sky-300">Brand Identity</p>
+                        </div>
+                    </div>
+                    <!-- Portfolio Item 3 -->
+                    <div class="portfolio-card relative rounded-lg overflow-hidden group cursor-pointer" data-title="NaijaEats Food Festival" data-description="Vibrant and energetic social media campaign graphics for a major food festival in Abuja, resulting in a 40% increase in online engagement." data-image="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=2940&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D">
+                        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=2940&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Project 3" class="w-full h-96 object-cover transform group-hover:scale-110 transition-transform duration-500">
+                        <div class="portfolio-content absolute bottom-0 left-0 p-6 w-full">
+                            <h3 class="font-poppins font-bold text-2xl text-white">NaijaEats Food Festival</h3>
+                            <p class="text-sky-300">Social Media Graphics</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-20 md:py-32 bg-[#111] scroll-reveal">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="font-poppins font-bold text-4xl text-white mb-4">Get In Touch</h2>
+                    <p class="text-gray-400 max-w-2xl mx-auto">Have a project in mind? I'd love to hear from you. Let's create something amazing together.</p>
+                </div>
+                <div class="max-w-3xl mx-auto">
+                    <form class="space-y-6">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <input type="text" placeholder="Your Name" class="w-full bg-gray-800/50 text-white rounded-lg p-4 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all">
+                            <input type="email" placeholder="Your Email" class="w-full bg-gray-800/50 text-white rounded-lg p-4 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all">
+                        </div>
+                        <textarea placeholder="Your Message" rows="6" class="w-full bg-gray-800/50 text-white rounded-lg p-4 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all"></textarea>
+                        <div class="text-center">
+                            <button type="submit" class="bg-sky-500 hover:bg-sky-600 text-white font-bold py-4 px-10 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-2xl shadow-sky-500/30">
+                                Send Message
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#0a0a0a] border-t border-gray-800 py-8">
+        <div class="container mx-auto px-6 text-center text-gray-500">
+            <p>&copy; 2025 Ikechukwu "peaskido" Peace. All Rights Reserved.</p>
+            <p class="text-sm mt-2">Designed & Built with ❤️ in Nigeria.</p>
+        </div>
+    </footer>
+
+    <!-- Portfolio Modal -->
+    <div id="portfolio-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 transition-opacity duration-300">
+        <div id="modal-content" class="glass-effect rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 relative transform scale-95 transition-transform duration-300">
+            <button id="modal-close-btn" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <img id="modal-image" src="" alt="" class="w-full h-auto max-h-96 object-contain rounded-md mb-6">
+            <h2 id="modal-title" class="font-poppins font-bold text-3xl text-white mb-3"></h2>
+            <p id="modal-description" class="text-gray-300 leading-relaxed"></p>
+        </div>
+    </div>
+
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- Animated Hero Background (Three.js) ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('.hero-canvas'), alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const particlesGeometry = new THREE.BufferGeometry;
+        const particlesCnt = 5000;
+        const posArray = new Float32Array(particlesCnt * 3);
+        for (let i = 0; i < particlesCnt * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 5;
+        }
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const particlesMaterial = new THREE.PointsMaterial({ size: 0.005, color: 0x0ea5e9 });
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        camera.position.z = 1.5;
+
+        let mouseX = 0;
+        let mouseY = 0;
+        document.addEventListener('mousemove', (event) => {
+            mouseX = event.clientX;
+            mouseY = event.clientY;
+        });
+
+        const clock = new THREE.Clock();
+        const animate = () => {
+            requestAnimationFrame(animate);
+            const elapsedTime = clock.getElapsedTime();
+            particlesMesh.rotation.y = -0.1 * elapsedTime;
+            if (mouseX > 0) {
+                particlesMesh.rotation.x = -mouseY * (elapsedTime * 0.00008);
+                particlesMesh.rotation.y = -mouseX * (elapsedTime * 0.00008);
+            }
+            renderer.render(scene, camera);
+        };
+        animate();
+
+        window.addEventListener('resize', () => {
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+        });
+
+        // --- Typing effect for role ---
+        const roles = ["Graphic Designer.", "Brand Strategist.", "UI/UX Enthusiast."];
+        let roleIndex = 0;
+        let charIndex = 0;
+        const roleTextElement = document.getElementById('role-text');
+
+        function typeRole() {
+            if (charIndex < roles[roleIndex].length) {
+                roleTextElement.textContent += roles[roleIndex].charAt(charIndex);
+                charIndex++;
+                setTimeout(typeRole, 100);
+            } else {
+                setTimeout(eraseRole, 2000);
+            }
+        }
+
+        function eraseRole() {
+            if (charIndex > 0) {
+                roleTextElement.textContent = roles[roleIndex].substring(0, charIndex - 1);
+                charIndex--;
+                setTimeout(eraseRole, 50);
+            } else {
+                roleIndex = (roleIndex + 1) % roles.length;
+                setTimeout(typeRole, 500);
+            }
+        }
+        typeRole();
+
+        // --- Reveal hero text ---
+        const animatedText = document.querySelector('.animated-text');
+        const textContent = animatedText.textContent.trim();
+        animatedText.textContent = '';
+        textContent.split('').forEach((char, index) => {
+            const span = document.createElement('span');
+            span.textContent = char === ' ' ? '\u00A0' : char;
+            span.style.animationDelay = `${index * 0.05}s`;
+            animatedText.appendChild(span);
+        });
+
+        // --- Scroll Reveal Animation ---
+        const revealElements = document.querySelectorAll('.scroll-reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        revealElements.forEach(el => observer.observe(el));
+        
+        // --- Header scroll effect ---
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.classList.add('glass-effect', 'shadow-lg');
+            } else {
+                header.classList.remove('glass-effect', 'shadow-lg');
+            }
+        });
+
+        // --- Custom Cursor ---
+        const cursor = document.querySelector('.custom-cursor');
+        window.addEventListener('mousemove', e => {
+            cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+        });
+
+        // --- Portfolio Modal Logic ---
+        const portfolioCards = document.querySelectorAll('.portfolio-card');
+        const modal = document.getElementById('portfolio-modal');
+        const modalContent = document.getElementById('modal-content');
+        const modalImage = document.getElementById('modal-image');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDescription = document.getElementById('modal-description');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+
+        portfolioCards.forEach(card => {
+            card.addEventListener('click', () => {
+                modalImage.src = card.dataset.image;
+                modalTitle.textContent = card.dataset.title;
+                modalDescription.textContent = card.dataset.description;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    modal.style.opacity = '1';
+                    modalContent.classList.remove('scale-95');
+                }, 10);
+            });
+        });
+
+        function closeModal() {
+            modal.style.opacity = '0';
+            modalContent.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        modalCloseBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // --- Mobile Menu ---
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            })
+        });
+
+    });
+    </script>
+</body>
+</html>
